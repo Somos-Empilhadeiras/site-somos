@@ -35,6 +35,29 @@ export interface Empilhadeira {
 
 export type Product = Empilhadeira;
 
+export interface Unidade {
+  id: string;
+  slug: string;                // Endereço da página: /unidades/<slug>
+  city: string;
+  uf: string;
+  type: string;                // "Matriz", "Filial", "Base de Apoio"
+  status: string;
+  date: string | null;         // Atuando desde
+  text: string | null;         // Descrição
+  region: string | null;       // Abrangência - ex: "Oeste da BA"
+  representant: string | null; // Responsável
+  role: string | null;         // Cargo do responsável
+  address: string | null;
+  operation: string | null;    // Horário de atendimento
+  mail: string | null;
+  phone: string | null;        // Como aparece no site
+  wpp: string | null;          // Só números, com 55 + DDD
+  latitude: number | null;
+  longitude: number | null;
+  position: number;
+  is_active: boolean;
+}
+
 export interface JobVacancy {
   id: string;
   title: string;

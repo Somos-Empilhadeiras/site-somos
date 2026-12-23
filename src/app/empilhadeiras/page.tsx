@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Zap,
   Flame,
+  Tractor,
   ChevronRight,
   ShieldCheck,
   Clock,
@@ -17,6 +18,7 @@ import {
 import DynamicBanner from '@/components/admin/banners/DynamicBanner';
 import ItemCard from '@/components/admin/items/ItemCard';
 import ModalItem from '@/components/admin/items/ModalItem';
+import { HVR_PATH, getMachinePath, isCombustionForklift, isElectricForklift, isHvrMachine } from '@/lib/machines';
 import { Empilhadeira } from '@/types';
 
 interface ForkliftSectionProps {
@@ -90,7 +92,7 @@ export default function Catalog() {
   const fetchEmpilhadeiras = useCallback(async (search = searchTerm, signal?: AbortSignal) => {
       try {
         setLoading(true);
-        const params = new URLSearchParams({ limit: '100', offset: '0', search });
+        const params = new URLSearchParams({ limit: '1000', offset: '0', search });
         const response = await fetch(`/api/empilhadeiras?${params}`, { signal });
         if (!response.ok) throw new Error('Erro ao buscar dados');
         const data = await response.json();
@@ -108,8 +110,9 @@ export default function Catalog() {
   }, [searchTerm, fetchEmpilhadeiras]);
 
   // FILTROS
-  const electricItems = items.filter(i => i.engine?.toLowerCase().includes('elétric') || i.engine?.toLowerCase().includes('lítio') || (i.voltage && i.voltage > 0));
-  const combustionItems = items.filter(i => i.engine?.toLowerCase().includes('combustão') || i.engine?.toLowerCase().includes('glp') || i.engine?.toLowerCase().includes('diesel'));
+  const electricItems = items.filter(isElectricForklift);
+  const combustionItems = items.filter(isCombustionForklift);
+  const hvrItems = items.filter(isHvrMachine);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -120,8 +123,8 @@ export default function Catalog() {
 
   const handleWhatsAppRedirect = (item: Empilhadeira) => {
     const phone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE!;
-    const link = `${window.location.origin}/catalogo?id=${item.id}`;
-    const message = `*SOLICITAÇÃO DE ORÇAMENTO*\n\n🚜 *Modelo:* ${item.brand} ${item.model}\n\n${link}`;
+    const link = `${window.location.origin}${getMachinePath(item)}`;
+    const message = `*SOLICITAÇÃO DE ORÇAMENTO*\n\n🚜 *Modelo:* ${item.name}\n\n${link}`;
     window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -197,7 +200,7 @@ export default function Catalog() {
             {/* 3. MENU DE NAVEGAÇÃO COMPACTO */}
             {/* ================================================= */}
             <div className="container mx-auto px-4 mt-6 mb-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                     <button 
                         onClick={() => scrollToSection('sessao-eletrica')} 
@@ -227,6 +230,20 @@ export default function Catalog() {
                         <ChevronRight className="ml-auto text-slate-300 group-hover:text-orange-600" size={18}/>
                     </button>
 
+                    <Link
+                        href={HVR_PATH}
+                        className="group bg-white border border-slate-200 hover:border-yellow-400 hover:shadow-md p-4 rounded-xl transition-all flex items-center gap-4 text-left"
+                    >
+                        <div className="bg-yellow-50 text-yellow-600 p-3 rounded-lg group-hover:bg-yellow-400 group-hover:text-slate-900 transition-colors">
+                            <Tractor size={24} />
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-slate-800 text-sm uppercase">HVR Mac</h3>
+                            <p className="text-xs text-slate-500 mt-0.5">Linha amarela para agro e construção</p>
+                        </div>
+                        <ChevronRight className="ml-auto text-slate-300 group-hover:text-yellow-600" size={18}/>
+                    </Link>
+
                 </div>
             </div>
 
@@ -252,6 +269,17 @@ export default function Catalog() {
                     items={combustionItems}
                     linkHref="/empilhadeiras/combustao"
                     icon={Flame}
+                    onOpenModal={setSelectedItem}
+                    onWhatsApp={handleWhatsAppRedirect}
+                />
+
+                <ForkliftSection 
+                    id="sessao-hvr"
+                    title="HVR MAC"
+                    subtitle="Linha amarela do Grupo KMR para o agronegócio e a construção civil."
+                    items={hvrItems}
+                    linkHref={HVR_PATH}
+                    icon={Tractor}
                     onOpenModal={setSelectedItem}
                     onWhatsApp={handleWhatsAppRedirect}
                 />

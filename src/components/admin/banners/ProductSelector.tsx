@@ -34,7 +34,7 @@ export default function ProductSelector({ selectedIds, onChange, maxItems = 4 }:
         // Estratégia simples: Buscar todas (limit 100) e filtrar. 
         // Otimização futura: Criar endpoint /api/empilhadeiras?ids=1,2,3
         try {
-           const res = await fetch('/api/empilhadeiras?limit=100');
+           const res = await fetch('/api/empilhadeiras?limit=1000');
            const data: Empilhadeira[] = await res.json();
            const filtered = data.filter(item => selectedIds.includes(String(item.id))); // String() para garantir compatibilidade
            setSelectedProducts(filtered);

@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X, Phone, MapPin, Zap, Flame, DownloadCloud, MessageCircle } from 'lucide-react';
+import { ChevronDown, Menu, X, Phone, MapPin, Zap, Flame, Tractor, Forklift, DownloadCloud, MessageCircle } from 'lucide-react';
 import { REGIONAL_CONTACTS } from '@/lib/constants';
+import { useUnits } from '@/lib/useUnits';
 
 
 export default function Navbar() {
@@ -13,6 +14,7 @@ export default function Navbar() {
 	const [showLocationSelector, setShowLocationSelector] = useState(false);
 
 	const pathname = usePathname();
+	const units = useUnits();
 
 	const isActive = (path: string) => pathname === path ? "text-[#005831] font-bold bg-green-50" : "text-slate-600 hover:text-[#005831]";
 
@@ -76,24 +78,44 @@ export default function Navbar() {
 								Sobre
 							</Link>
 
-							{/* Dropdown E,pilhadeiras Desktop */}
+							{/* Dropdown Máquinas Desktop */}
 							<div className="relative group px-4 py-2 cursor-pointer">
 								<Link href="/empilhadeiras" className="flex items-center gap-1 text-slate-600 group-hover:text-[#005831] transition-colors">
-									<span>Empilhadeiras</span>
+									<span>Máquinas</span>
 									<ChevronDown size={16} className="mt-0.5 group-hover:rotate-180 transition-transform duration-300" />
 								</Link>
 
-								<div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-100">
-									<div className="bg-white border border-slate-100 shadow-xl rounded-xl overflow-hidden w-56 p-2">
-										<Link href="/empilhadeiras/eletricas" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
-											<Zap size={18} /> <span className="font-medium">Elétricas</span>
-										</Link>
-										<Link href="/empilhadeiras/combustao" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
-											<Flame size={18} /> <span className="font-medium">Combustão</span>
-										</Link>
-										<Link href="https://workdrive.zohoexternal.com/external/b8d988ad718199f27deafee09ec61346be34a1e685f07b7ecb0edd91b5cb1446?layout=list" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
-											<DownloadCloud size={20} /> <span className="font-medium">Baixar Catalogo Completo</span>
-										</Link>
+								<div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 z-100">
+									<div className="bg-white border border-slate-100 shadow-xl rounded-xl overflow-hidden w-64 p-2">
+										<div>
+											{/* Fora do grupo: passar o mouse aqui não abre o submenu */}
+											<Link href="/empilhadeiras/hvr-mac" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+												<Tractor size={18} /> <span className="font-medium">HVR Mac</span>
+											</Link>
+											{/* Grupo exclusivo para Empilhadeiras + submenu */}
+											<div className="group/empilhadeiras">
+												<Link href="/empilhadeiras" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+													<Forklift size={18} />
+													<span className="flex items-center gap-1 font-medium">
+														Empilhadeiras
+														<ChevronDown size={16} className="group-hover/empilhadeiras:rotate-180 transition-transform duration-300" />
+													</span>
+												</Link>
+
+												<div className="hidden group-hover/empilhadeiras:block group-focus-within/empilhadeiras:block ml-4 pl-2 border-l-2 border-slate-100">
+													<Link href="/empilhadeiras/eletricas" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+														<Zap size={18} /> <span className="font-medium">Elétricas</span>
+													</Link>
+													<Link href="/empilhadeiras/combustao" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+														<Flame size={18} /> <span className="font-medium">Combustão</span>
+													</Link>
+													<Link href="https://workdrive.zohoexternal.com/external/b8d988ad718199f27deafee09ec61346be34a1e685f07b7ecb0edd91b5cb1446?layout=list" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+														<DownloadCloud size={20} /> <span className="font-medium">Baixar Catálogo Completo</span>
+													</Link>
+												</div>
+											</div>
+
+										</div>
 									</div>
 								</div>
 							</div>
@@ -118,29 +140,15 @@ export default function Navbar() {
 								<div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
 									<div className="bg-white border border-slate-100 shadow-xl rounded-xl overflow-hidden w-56 p-2">
 										<div className="text-xs font-bold text-slate-400 px-3 py-2 uppercase tracking-wider">Nossas Lojas</div>
-										<Link href="/unidades/go" className="px-3 py-2 hover:bg-green-50 rounded cursor-pointer flex gap-2 items-center">
-											<MapPin />
-											<div>
-												<span className="font-bold block text-sm text-slate-700">Goiânia - GO</span>
-												<span className="text-xs text-slate-500">Matriz</span>
-											</div>
-										</Link>
-										<Link href="/unidades/df" className="px-3 py-2 hover:bg-green-50 rounded cursor-pointer flex gap-2 items-center">
-											<MapPin />
-											<span className="font-bold block text-sm text-slate-700">Brasília - DF</span>
-										</Link>
-										<Link href="/unidades/to" className="px-3 py-2 hover:bg-green-50 rounded cursor-pointer flex gap-2 items-center">
-											<MapPin />
-											<span className="font-bold block text-sm text-slate-700">Palmas - TO</span>
-										</Link>
-										<Link href="/unidades/ba" className="px-3 py-2 hover:bg-green-50 rounded cursor-pointer flex gap-2 items-center">
-											<MapPin />
-											<span className="font-bold block text-sm text-slate-700">LEM - BA</span>
-										</Link>
-										<Link href="/unidades/pe" className="px-3 py-2 hover:bg-green-50 rounded cursor-pointer flex gap-2 items-center">
-											<MapPin />
-											<span className="font-bold block text-sm text-slate-700">Recife - PE</span>
-										</Link>
+										{units.map(unit => (
+											<Link key={unit.id} href={`/unidades/${unit.slug}`} className="px-3 py-2 hover:bg-green-50 rounded cursor-pointer flex gap-2 items-center">
+												<MapPin className="shrink-0" />
+												<div>
+													<span className="font-bold block text-sm text-slate-700">{unit.city} - {unit.uf}</span>
+													{unit.type === 'Matriz' && <span className="text-xs text-slate-500">Matriz</span>}
+												</div>
+											</Link>
+										))}
 									</div>
 								</div>
 							</div>
@@ -252,26 +260,32 @@ export default function Navbar() {
 								Início
 							</Link>
 
-							{/* DROPDOWN MOBILE: PRODUTOS */}
+							{/* DROPDOWN MOBILE: MÁQUINAS */}
 							<div className="border border-transparent rounded-xl overflow-hidden">
 								<button
-									onClick={() => toggleSubmenu('empilhadeiras')}
-									className={`w-full p-4 font-bold flex items-center justify-between text-slate-700 hover:bg-slate-50 transition-colors ${expandedMenu === 'produtos' ? 'bg-slate-50' : ''}`}
+									onClick={() => toggleSubmenu('maquinas')}
+									className={`w-full p-4 font-bold flex items-center justify-between text-slate-700 hover:bg-slate-50 transition-colors ${expandedMenu === 'maquinas' ? 'bg-slate-50' : ''}`}
 								>
-									Empilhadeiras
-									<ChevronDown size={20} className={`transition-transform duration-300 ${expandedMenu === 'empilhadeiras' ? 'rotate-180 text-[#005831]' : 'text-slate-400'}`} />
+									Máquinas
+									<ChevronDown size={20} className={`transition-transform duration-300 ${expandedMenu === 'maquinas' ? 'rotate-180 text-[#005831]' : 'text-slate-400'}`} />
 								</button>
 
-								{expandedMenu === 'empilhadeiras' && (
+								{expandedMenu === 'maquinas' && (
 									<div className="bg-slate-50 px-4 pb-4 grid gap-2 animate-in slide-in-from-top-2">
-										<Link href="/empilhadeiras/eletricas" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+										<Link href="/empilhadeiras/hvr-mac" onClick={handleMobileLinkClick} className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+											<Tractor size={18} /> <span className="font-medium">HVR Mac</span>
+										</Link>
+										<Link href="/empilhadeiras" onClick={handleMobileLinkClick} className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+											<Forklift size={18} /> <span className="font-medium">Todas as Empilhadeiras</span>
+										</Link>
+										<Link href="/empilhadeiras/eletricas" onClick={handleMobileLinkClick} className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
 											<Zap size={18} /> <span className="font-medium">Elétricas</span>
 										</Link>
-										<Link href="/empilhadeiras/combustao" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
+										<Link href="/empilhadeiras/combustao" onClick={handleMobileLinkClick} className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
 											<Flame size={18} /> <span className="font-medium">Combustão</span>
 										</Link>
 										<Link href="https://workdrive.zohoexternal.com/external/b8d988ad718199f27deafee09ec61346be34a1e685f07b7ecb0edd91b5cb1446?layout=list" className="flex items-center gap-3 px-3 py-3 hover:bg-green-50 text-slate-700 hover:text-[#005831] rounded-lg transition-colors">
-											<DownloadCloud size={20} /> <span className="font-medium">Baixar Catalogo Completo</span>
+											<DownloadCloud size={20} /> <span className="font-medium">Baixar Catálogo Completo</span>
 										</Link>
 									</div>
 								)}
@@ -334,46 +348,17 @@ export default function Navbar() {
 								{expandedMenu === 'unidades' && (
 									<div className="bg-slate-50 px-4 pb-4 animate-in slide-in-from-top-2">
 										<div className="grid grid-cols-2 gap-2">
-											<Link
-												href="/unidades/go"
-												onClick={handleMobileLinkClick}
-												className="bg-white p-3 rounded-lg border border-slate-200 text-center active:scale-95 transition-transform hover:border-green-500"
-											>
-												<span className="block text-[#005831] font-bold text-sm mb-1">Goiânia</span>
-												<span className="text-[10px] uppercase bg-green-100 text-green-800 px-2 py-0.5 rounded-full font-bold">Matriz</span>
-											</Link>
-
-											<Link
-												href="/unidades/df"
-												onClick={handleMobileLinkClick}
-												className="bg-white p-3 rounded-lg border border-slate-200 text-center flex items-center justify-center active:scale-95 transition-transform hover:border-green-500"
-											>
-												<span className="block text-slate-600 font-bold text-sm">Brasília</span>
-											</Link>
-
-											<Link
-												href="/unidades/to"
-												onClick={handleMobileLinkClick}
-												className="bg-white p-3 rounded-lg border border-slate-200 text-center flex items-center justify-center active:scale-95 transition-transform hover:border-green-500"
-											>
-												<span className="block text-slate-600 font-bold text-sm">Palmas</span>
-											</Link>
-
-											<Link
-												href="/unidades/ba"
-												onClick={handleMobileLinkClick}
-												className="bg-white p-3 rounded-lg border border-slate-200 text-center flex items-center justify-center active:scale-95 transition-transform hover:border-green-500"
-											>
-												<span className="block text-slate-600 font-bold text-sm">LEM - BA</span>
-											</Link>
-
-											<Link
-												href="/unidades/pe"
-												onClick={handleMobileLinkClick}
-												className="bg-white p-3 rounded-lg border border-slate-200 text-center flex items-center justify-center col-span-2 active:scale-95 transition-transform hover:border-green-500"
-											>
-												<span className="block text-slate-600 font-bold text-sm">Recife - PE</span>
-											</Link>
+											{units.map(unit => (
+												<Link
+													key={unit.id}
+													href={`/unidades/${unit.slug}`}
+													onClick={handleMobileLinkClick}
+													className="bg-white p-3 rounded-lg border border-slate-200 text-center flex flex-col items-center justify-center active:scale-95 transition-transform hover:border-green-500"
+												>
+													<span className="block text-slate-600 font-bold text-sm">{unit.city} - {unit.uf}</span>
+													{unit.type === 'Matriz' && <span className="text-[10px] uppercase bg-green-100 text-green-800 px-2 py-0.5 rounded-full font-bold mt-1">Matriz</span>}
+												</Link>
+											))}
 										</div>
 									</div>
 								)}

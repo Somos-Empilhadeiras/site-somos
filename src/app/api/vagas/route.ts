@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyIfNotAdmin } from '@/lib/auth';
 import { supabase } from '@/lib/supabase'; // Ajuste o caminho se necessário
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,9 @@ export async function GET() {
 
 // --- POST: Criar nova vaga ---
 export async function POST(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
 
@@ -66,6 +70,9 @@ export async function POST(req: Request) {
 
 // --- PUT: Atualizar vaga ---
 export async function PUT(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     if (!body.id) return NextResponse.json({ error: 'ID necessário' }, { status: 400 });
@@ -98,6 +105,9 @@ export async function PUT(req: Request) {
 
 // --- DELETE: Excluir vaga ---
 export async function DELETE(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');

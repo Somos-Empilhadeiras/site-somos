@@ -18,80 +18,13 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
-
-const GEO_URL =
-  'https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson';
-
-const MARKERS = [
-  { id: 'GO', name: 'Goiânia', coords: [-49.255, -16.679] as [number, number] },
-  { id: 'DF', name: 'Brasília', coords: [-47.887, -15.793] as [number, number] },
-  { id: 'TO', name: 'Palmas', coords: [-48.327, -10.183] as [number, number] },
-  {
-    id: 'BA',
-    name: 'Luís Eduardo Magalhães',
-    shortName: 'Luís Eduardo',
-    coords: [-45.796, -12.095] as [number, number],
-  },
-  { id: 'PE', name: 'Recife', coords: [-34.877, -8.047] as [number, number] },
-];
-
-const UNIT_DATA: Record<
-  string,
-  {
-    type: string;
-    address: string;
-    manager: string;
-    wpp: string;
-    status: string;
-    hours: string;
-  }
-> = {
-  GO: {
-    type: 'Matriz',
-    address: 'Av. Caiapó, 1190 – Santa Genoveva',
-    manager: 'Khryss Mylla',
-    wpp: '5562991834188',
-    status: 'Operação Total',
-    hours: '08:00 – 18:00',
-  },
-  DF: {
-    type: 'Filial',
-    address: 'SCIA – Lote, Brasília – DF',
-    manager: 'Maike Jhonny',
-    wpp: '5562991834188',
-    status: 'Ativo',
-    hours: '08:00 – 18:00',
-  },
-  TO: {
-    type: 'Filial',
-    address: 'Logística Integrada – Palmas',
-    manager: 'Comercial',
-    wpp: '5562991834188',
-    status: 'Ativo',
-    hours: '08:00 - 18:00',
-  },
-  BA: {
-    type: 'Filial',
-    address: 'Av. Luís Eduardo Magalhães',
-    manager: 'Cristiane R.',
-    wpp: '5562991834188',
-    status: 'Ativo',
-    hours: '08:00 – 18:00',
-  },
-  PE: {
-    type: 'Base de Apoio',
-    address: 'Recife – Base Operacional',
-    manager: 'Alan Santana',
-    wpp: '5581992586532',
-    status: 'Ativo',
-    hours: '08:00 – 17:00',
-  },
-};
+import { GEO_URL } from '@/lib/constants';
+import { useUnits } from '@/lib/useUnits';
 
 export default function HomeUnitsSection() {
-  const [activeState, setActiveState] = useState('GO');
-  const activeInfo = UNIT_DATA[activeState];
-  const activeMarker = MARKERS.find((m) => m.id === activeState);
+  const units = useUnits();
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const activeUnit = units.find((unit) => unit.slug === activeSlug) ?? units[0];
 
   return (
     <section
@@ -123,8 +56,8 @@ export default function HomeUnitsSection() {
         {/* INDICADORES */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {[
-            { label: 'Bases físicas', value: '5', icon: Building2 },
-            { label: 'Estados atendidos', value: '5', icon: Truck },
+            { label: 'Bases físicas', value: units.length || '–', icon: Building2 },
+            { label: 'Estados atendidos', value: new Set(units.map((unit) => unit.uf)).size || '–', icon: Truck },
             { label: 'Suporte técnico', value: 'Suporte de Pós Venda', icon: ShieldCheck },
             { label: 'Equipe dedicada', value: 'Especializada', icon: Users },
           ].map((item, i) => (
@@ -153,19 +86,22 @@ export default function HomeUnitsSection() {
               <Geographies geography={GEO_URL}>
                 {({ geographies }) =>
                   geographies.map((geo) => {
-                    const isUnit = Object.keys(UNIT_DATA).includes(
-                      geo.properties.sigla
+                    const stateUnit = units.find(
+                      (unit) => unit.uf === geo.properties.sigla
                     );
+                    const isUnit = !!stateUnit;
                     const isActive =
-                      geo.properties.sigla === activeState;
+                      isUnit && geo.properties.sigla === activeUnit?.uf;
 
                     return (
                       <Geography
                         key={geo.rsmKey}
                         geography={geo}
                         onMouseEnter={() =>
-                          isUnit &&
-                          setActiveState(geo.properties.sigla)
+                          // Com mais de uma unidade no estado, mantém a que já está selecionada
+                          stateUnit &&
+                          !isActive &&
+                          setActiveSlug(stateUnit.slug)
                         }
                         style={{
                           default: {
@@ -194,12 +130,13 @@ export default function HomeUnitsSection() {
                 }
               </Geographies>
 
-              {MARKERS.map(({ id, name, shortName, coords }) => {
-                const isActive = id === activeState;
+              {units.map(({ slug, city, latitude, longitude }) => {
+                if (latitude === null || longitude === null) return null;
+                const isActive = slug === activeUnit?.slug;
                 return (
-                  <Marker key={id} coordinates={coords}>
+                  <Marker key={slug} coordinates={[longitude, latitude]}>
                     <g
-                      onMouseEnter={() => setActiveState(id)}
+                      onMouseEnter={() => setActiveSlug(slug)}
                       className="cursor-pointer"
                     >
                       {isActive && (
@@ -221,7 +158,7 @@ export default function HomeUnitsSection() {
                       textAnchor="middle"
                       className="text-[10px] font-bold fill-slate-700 uppercase tracking-wider"
                     >
-                      {shortName || name}
+                      {city}
                     </text>
                   </Marker>
                 );
@@ -236,11 +173,11 @@ export default function HomeUnitsSection() {
                 Unidade selecionada
               </p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">
-                {activeMarker?.name}
+                {activeUnit?.city}
               </h3>
               <span className="inline-flex items-center gap-2 mt-3 text-xs font-bold text-[#005831]">
                 <span className="w-2 h-2 rounded-full bg-[#005831]" />
-                {activeInfo?.status}
+                {activeUnit?.status}
               </span>
             </div>
 
@@ -248,42 +185,42 @@ export default function HomeUnitsSection() {
               <InfoItem
                 icon={Building2}
                 label="Perfil"
-                value={activeInfo?.type}
+                value={activeUnit?.type}
               />
               <InfoItem
                 icon={MapPin}
                 label="Endereço"
-                value={activeInfo?.address}
+                value={activeUnit?.address}
               />
               <InfoItem
                 icon={Users}
                 label="Gestão"
-                value={activeInfo?.manager}
+                value={activeUnit?.representant}
               />
               <InfoItem
                 icon={Clock}
                 label="Horário"
-                value={activeInfo?.hours}
+                value={activeUnit?.operation}
               />
             </div>
 
             <div className="p-6 border-t border-slate-100 space-y-3">
-              <a
-                href={`https://wa.me/${activeInfo?.wpp}`}
+              {activeUnit?.wpp && <a
+                href={`https://wa.me/${activeUnit.wpp}`}
                 target="_blank"
                 className="w-full bg-[#25D366] hover:bg-[#1da851] text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2"
               >
                 <Phone size={18} />
                 Falar com a unidade
-              </a>
+              </a>}
 
-              <Link
-                href={`/unidades/${activeState.toLowerCase()}`}
+              {activeUnit && <Link
+                href={`/unidades/${activeUnit.slug}`}
                 className="w-full flex items-center justify-center gap-2 border border-slate-200 py-3 rounded-lg font-bold text-slate-600 hover:text-[#005831] hover:border-[#005831]"
               >
                 Ver ficha técnica
                 <ArrowRight size={16} />
-              </Link>
+              </Link>}
             </div>
           </aside>
         </div>
@@ -299,7 +236,7 @@ function InfoItem({
 }: {
   icon: any;
   label: string;
-  value?: string;
+  value?: string | null;
 }) {
   return (
     <div className="flex gap-4">

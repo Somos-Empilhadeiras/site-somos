@@ -1,0 +1,12 @@
+import { NextResponse } from 'next/server';
+import { destroySession } from '@/lib/auth';
+
+export async function POST() {
+  try {
+    await destroySession();
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Erro ao sair do admin:', error);
+    return NextResponse.json({ error: 'Erro ao sair' }, { status: 500 });
+  }
+}

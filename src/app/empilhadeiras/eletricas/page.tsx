@@ -13,6 +13,7 @@ import { useSearchParams } from 'next/navigation';
 import DynamicBanner from '@/components/admin/banners/DynamicBanner';
 import ItemCard from '@/components/admin/items/ItemCard';
 import ModalItem from '@/components/admin/items/ModalItem';
+import { isElectricForklift } from '@/lib/machines';
 import { Empilhadeira } from '@/types';
 
 const PAGE_SIZE = 8;
@@ -39,11 +40,7 @@ function ElectricContent() {
       
       const data: Empilhadeira[] = await response.json();
 
-      const electricOnly = data.filter(i => 
-        i.engine?.toLowerCase().includes('elétric') || 
-        i.engine?.toLowerCase().includes('lítio') || 
-        (i.voltage && i.voltage > 0)
-      );
+      const electricOnly = data.filter(isElectricForklift);
 
       setAllItems(electricOnly);
     } catch (err) {

@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { X, ArrowRight, ChevronLeft, ChevronRight, ShoppingBag, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Empilhadeira } from '@/types';
+import { getMachinePath } from '@/lib/machines';
 
 interface CarouselItem {
   title: string;
@@ -141,7 +142,7 @@ export default function DynamicBanner({ id, className = '' }: Props) {
 
           if (bannerData.layout === 'product_grid' && safeProductIds.length > 0) {
             try {
-              const prodRes = await fetch('/api/empilhadeiras?limit=100');
+              const prodRes = await fetch('/api/empilhadeiras?limit=1000');
               if (prodRes.ok) {
                 const allProducts: Empilhadeira[] = await prodRes.json();
                 const filtered = allProducts.filter(p => safeProductIds.includes(String(p.id)));
@@ -224,13 +225,11 @@ export default function DynamicBanner({ id, className = '' }: Props) {
           {products.length > 0 ? (
             <div className="flex flex-wrap justify-center gap-8">
               {products.map((product) => {
-                // CALCULA A CATEGORIA AQUI DENTRO, PARA CADA PRODUTO INDIVIDUALMENTE
-                const categoria = product.engine?.includes("Elétrica") ? "eletricas" : "combustao";
                 const image =
                   product.imageUrl ||
                   (product as any).image_url;
                 return (
-                  <Link href={`empilhadeiras/${categoria}?q=${product.model}`} key={product.id} className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 w-full max-w-[320px] overflow-hidden border border-slate-100 flex flex-col text-left">
+                  <Link href={getMachinePath(product)} key={product.id} className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 w-full max-w-[320px] overflow-hidden border border-slate-100 flex flex-col text-left">
                     <div className="bg-slate-100/60 p-6 h-64 flex items-center justify-center relative">
                       {image ? (
                         <img src={image} alt={product.name} className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" />

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyIfNotAdmin } from '@/lib/auth';
 import sql from '@/lib/postgres';
 
 // --- GET: Listar Empilhadeiras ---
@@ -41,6 +42,9 @@ export async function GET(req: Request) {
 
 // --- POST: Criar Empilhadeira ---
 export async function POST(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
     try {
         const body = await req.json();
     
@@ -92,6 +96,9 @@ export async function POST(req: Request) {
 
 // --- PUT: Atualizar Empilhadeira ---
 export async function PUT(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
     try {
         const body = await req.json();
         const { id, ...rest } = body;
@@ -120,7 +127,7 @@ export async function PUT(req: Request) {
             load_center: body.loadCenter || null,
             battery_details: body.batteryDetails || null,
             charger_type: body.chargerType || null,
-            technical_sheet_url: body.technicalSheetUrl ||  body.technical_sheet_urlnull,
+            technical_sheet_url: body.technicalSheetUrl || body.technical_sheet_url || null,
 
             updated_at: new Date()
         };
@@ -148,6 +155,9 @@ export async function PUT(req: Request) {
 
 // --- DELETE: Remover Empilhadeira ---
 export async function DELETE(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');

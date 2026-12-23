@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyIfNotAdmin } from '@/lib/auth';
 import sql from '@/lib/postgres';
 
 export async function GET(req: Request) {
@@ -22,6 +23,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     
@@ -49,6 +53,9 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { id, ...rest } = body;
@@ -71,6 +78,9 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');

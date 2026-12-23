@@ -1,30 +1,22 @@
-// ARQUIVO: src/components/UnitDetails.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
 import { 
   MapPin, Mail, Phone, Clock, User, Building2, MessageCircle, ArrowRight, Star
 } from 'lucide-react';
-import { CITY_COORDINATES, GEO_URL, MAP_CONFIG, STATE_DETAILS } from '@/lib/constants';
+import { GEO_URL, MAP_CONFIG } from '@/lib/constants';
+import type { Unidade } from '@/types';
 
-interface UnitDetailsProps {
-  stateId: string;
-}
-
-export default function UnitDetails({ stateId }: UnitDetailsProps) {
-  const [mounted, setMounted] = useState(false);
+export default function UnitDetails({ unit: info }: { unit: Unidade }) {
+  // O mapa só é desenhado no navegador; o resto da página já vem do servidor
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   
-  const uf = stateId ? stateId.toUpperCase() : 'TO';
-  const info = STATE_DETAILS[uf];
-  const mapConfig = MAP_CONFIG[uf] || { scale: 800, center: [-54, -15] };
-  const cityCoords = CITY_COORDINATES[uf];
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted || !info) return null;
+  const uf = info.uf;
+  const cityCoords: [number, number] | null =
+    info.latitude !== null && info.longitude !== null ? [info.longitude, info.latitude] : null;
+  // Estados sem enquadramento próprio: aproxima da cidade ou mostra o Brasil
+  const mapConfig = MAP_CONFIG[uf] || (cityCoords ? { scale: 2500, center: cityCoords } : { scale: 800, center: [-54, -15] });
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -46,16 +38,18 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                 {info.city} <span className="opacity-50 font-light">/ {uf}</span>
               </h1>
               <p className="text-lg text-green-50 max-w-xl leading-relaxed opacity-90">
-                "{info.text}"
+                {info.text && `"${info.text}"`}
               </p>
             </div>
             
-            <div className="hidden md:block text-right">
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
-                <Star size={16} className="text-yellow-400 fill-yellow-400" />
-                <span className="text-sm font-medium">Atuando desde {info.date}</span>
+            {info.date && (
+              <div className="hidden md:block text-right">
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                  <Star size={16} className="text-yellow-400 fill-yellow-400" />
+                  <span className="text-sm font-medium">Atuando desde {info.date}</span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -94,13 +88,13 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                     <p className="text-lg text-slate-800 font-medium leading-relaxed max-w-md">
                       {info.address || "Localização sob consulta."}
                     </p>
-                    <a 
+                    {info.address && <a 
                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.address)}`}
                        target="_blank"
                        className="inline-flex items-center gap-1 text-[#005831] text-sm font-bold mt-2 hover:underline"
                     >
                       Ver no Google Maps <ArrowRight size={14} />
-                    </a>
+                    </a>}
                   </div>
                 </div>
 
@@ -112,7 +106,7 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wide mb-1">Responsável</h3>
-                      <p className="text-lg text-slate-800 font-bold">{info.representant}</p>
+                      <p className="text-lg text-slate-800 font-bold">{info.representant || 'Equipe comercial'}</p>
                       <p className="text-sm text-slate-500">{info.role}</p>
                     </div>
                   </div>
@@ -123,7 +117,7 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wide mb-1">Atendimento</h3>
-                      <p className="text-lg text-slate-800 font-medium">{info.operation}</p>
+                      <p className="text-lg text-slate-800 font-medium">{info.operation || 'Sob consulta'}</p>
                     </div>
                   </div>
                 </div>
@@ -131,22 +125,22 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                 {/* Card de Contatos Rápidos */}
                 <div className="bg-slate-50 rounded-xl p-6 border border-slate-100 flex flex-col sm:flex-row gap-6 justify-between items-center">
                    <div className="space-y-2 text-center sm:text-left">
-                      <div className="flex items-center justify-center sm:justify-start gap-2 text-slate-600">
+                      {info.mail && <div className="flex items-center justify-center sm:justify-start gap-2 text-slate-600">
                         <Mail size={16} /> {info.mail}
-                      </div>
-                      <div className="flex items-center justify-center sm:justify-start gap-2 text-slate-600">
+                      </div>}
+                      {info.phone && <div className="flex items-center justify-center sm:justify-start gap-2 text-slate-600">
                         <Phone size={16} /> {info.phone}
-                      </div>
+                      </div>}
                    </div>
                    
-                   <a 
-                    href={`https://wa.me/${info.wpp}?text=Olá, gostaria de falar com a unidade de ${info.city}.`}
+                   {info.wpp && <a 
+                    href={`https://wa.me/${info.wpp}?text=${encodeURIComponent(`Olá, gostaria de falar com a unidade de ${info.city}.`)}`}
                     target="_blank"
                     className="bg-[#25D366] hover:bg-[#1da851] text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all whitespace-nowrap"
                   >
                     <MessageCircle size={20} />
                     Chamar no WhatsApp
-                  </a>
+                  </a>}
                 </div>
 
               </div>
@@ -161,10 +155,10 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                 {/* Título Flutuante dentro do Mapa */}
                 <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur px-4 py-2 rounded-lg shadow-sm border border-slate-200">
                   <p className="text-xs font-bold text-slate-400 uppercase">Abrangência</p>
-                  <p className="text-sm font-bold text-[#005831]">Estado de {uf === 'DF' ? 'Distrito Federal' : uf}</p>
+                  <p className="text-sm font-bold text-[#005831]">{info.region || `Estado: ${uf}`}</p>
                 </div>
 
-                <ComposableMap
+                {mounted && <ComposableMap
                   projection="geoMercator"
                   projectionConfig={mapConfig}
                   className="w-full h-full"
@@ -206,12 +200,12 @@ export default function UnitDetails({ stateId }: UnitDetailsProps) {
                       </text>
                     </Marker>
                   )}
-                </ComposableMap>
+                </ComposableMap>}
               </div>
 
               <div className="p-4 text-center">
                 <p className="text-sm text-slate-400 italic">
-                  "Sua parceira logística estratégica na região {uf}."
+                  &ldquo;Sua parceira logística estratégica na região {uf}.&rdquo;
                 </p>
               </div>
 

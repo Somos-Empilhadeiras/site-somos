@@ -58,7 +58,7 @@ export default function Footer() {
 								<li><Link href="/sobre">Sobre nós</Link></li>
 								<li><Link href="/empilhadeiras">Empilhadeiras</Link></li>
 								<li><Link href="/produtos">Produtos</Link></li>
-								<li><Link href="/unidades">Unidades</Link></li>
+								<li><Link href="/#unidades">Unidades</Link></li>
 							</ul>
 						</div>
 
@@ -69,6 +69,7 @@ export default function Footer() {
 								<li><Link href="/empilhadeiras">Todas as Empilhadeiras</Link></li>
 								<li><Link href="/empilhadeiras/eletricas">Elétricas</Link></li>
 								<li><Link href="/empilhadeiras/combustao">Combustão</Link></li>
+								<li><Link href="/empilhadeiras/hvr-mac">HVR Mac</Link></li>
 							</ul>
 						</div>
 
