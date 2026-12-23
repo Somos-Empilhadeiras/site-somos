@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { 
-    LayoutDashboard, ArrowLeft, Package, Megaphone, Users, 
+    LayoutDashboard, ArrowLeft, Package, Megaphone, Users, MapPin, KeyRound, LogOut
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -11,22 +11,22 @@ import Link from 'next/link';
 import ItemManager from '@/components/admin/items/ItemManager';
 import BannerManager from '@/components/admin/banners/BannerManager';
 import JobManager from '@/components/admin/jobs/JobManager';
+import UnitManager from '@/components/admin/units/UnitManager';
 
-export default function AdminPage() {
-    const params = useParams();
+export default function AdminPanel({ email }: { email: string }) {
     const router = useRouter();
-    const secret = params.secret;
-    const VALID_SECRET = '019abc6c-62d4-765f-83f6-cc3226df3f9a';
 
-    const [activeTab, setActiveTab] = useState<'banners' | 'items' | 'jobs'>('banners');
+    const [activeTab, setActiveTab] = useState<'banners' | 'items' | 'units' | 'jobs'>('banners');
 
-    useEffect(() => {
-        if (secret !== VALID_SECRET) {
-            router.push('/');
+    const handleLogout = async () => {
+        const res = await fetch('/api/admin/logout', { method: 'POST' }).catch(() => null);
+        if (!res?.ok) {
+            alert('Não foi possível sair. Tente novamente.');
+            return;
         }
-    }, [secret, router]);
-
-    if (secret !== VALID_SECRET) return null;
+        router.replace('/admin/login');
+        router.refresh();
+    };
 
     // Configuração das Abas com Cores e Identidade
     const menuItems = [
@@ -45,12 +45,23 @@ export default function AdminPage() {
             id: 'items',
             label: 'Maquinários e Produtos',
             shortLabel: 'Estoque',
-            description: 'Gerenciar Máquinas, Peças e Pneus',
+            description: 'Empilhadeiras, HVR Mac, Peças e Pneus',
             icon: Package,
             colorClass: 'bg-blue-600',
             textClass: 'text-blue-600',
             bgSoft: 'bg-blue-50',
             borderClass: 'border-blue-200'
+        },
+        {
+            id: 'units',
+            label: 'Unidades',
+            shortLabel: 'Unidades',
+            description: 'Endereços, Contatos e Responsáveis',
+            icon: MapPin,
+            colorClass: 'bg-emerald-600',
+            textClass: 'text-emerald-600',
+            bgSoft: 'bg-emerald-50',
+            borderClass: 'border-emerald-200'
         },
         {
             id: 'jobs',
@@ -100,8 +111,15 @@ export default function AdminPage() {
                             <div className="w-8 h-8 rounded-full bg-linear-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
                                 AD
                             </div>
-                            <span className="text-sm font-medium text-slate-700 hidden sm:block">Administrador</span>
+                            <span className="text-sm font-medium text-slate-700 hidden lg:block">{email}</span>
                         </div>
+                        <Link href="/admin/trocar-senha" title="Trocar senha" aria-label="Trocar senha" className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+                            <KeyRound size={18} />
+                        </Link>
+                        <button onClick={handleLogout} className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors">
+                            <LogOut size={16} />
+                            Sair
+                        </button>
                     </div>
                 </div>
             </header>
@@ -115,7 +133,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* --- NAVEGAÇÃO EM CARDS (DASHBOARD) --- */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                     {menuItems.map((item) => {
                         const isActive = activeTab === item.id;
                         return (
@@ -166,6 +184,7 @@ export default function AdminPage() {
                         <div className="p-6 bg-slate-50/50 min-h-[500px]">
                             {activeTab === 'items' && <ItemManager />}
                             {activeTab === 'banners' && <BannerManager />}
+                            {activeTab === 'units' && <UnitManager />}
                             {activeTab === 'jobs' && <JobManager />}
                         </div>
                     </div>

@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   FileText
 } from "lucide-react";
+import { isHvrMachine } from "@/lib/machines";
 import { Empilhadeira } from "@/types";
 import { useEffect } from "react";
 
@@ -87,11 +88,15 @@ export default function ModalItem({
              {/* Fundo decorativo */}
              <div className="absolute inset-0 opacity-[0.05] bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]"></div>
              
-             <img
-              src={image}
-              alt={e.model}
-              className="relative z-10 w-full h-full object-contain drop-shadow-lg"
-            />
+             {image ? (
+              <img
+                src={image}
+                alt={e.name}
+                className="relative z-10 w-full h-full object-contain drop-shadow-lg"
+              />
+             ) : (
+              <Settings size={64} className="relative z-10 text-slate-300" />
+             )}
           </div>
 
           {/* --- LADO DIREITO: CONTEÚDO --- */}
@@ -115,9 +120,11 @@ export default function ModalItem({
                 <h2 className="text-2xl md:text-3xl font-black text-slate-900 leading-tight">
                   {e.name}
                 </h2>
-                <p className="text-slate-400 font-medium text-sm mt-1">
-                  Ref: <span className="text-slate-600">{e.model}</span>
-                </p>
+                {e.model && (
+                  <p className="text-slate-400 font-medium text-sm mt-1">
+                    Ref: <span className="text-slate-600">{e.model}</span>
+                  </p>
+                )}
               </div>
 
               {/* Grid Especificações */}
@@ -133,7 +140,7 @@ export default function ModalItem({
 
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
                    <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                      <ArrowUp size={14} /> <span className="text-[10px] font-bold uppercase">Elevação</span>
+                      <ArrowUp size={14} /> <span className="text-[10px] font-bold uppercase">{isHvrMachine(e) ? "Altura máx." : "Elevação"}</span>
                    </div>
                    <div className="font-bold text-slate-800 text-base">
                       {e.lift_height || "N/A"}

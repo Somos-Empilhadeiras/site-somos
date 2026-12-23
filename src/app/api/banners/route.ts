@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyIfNotAdmin } from '@/lib/auth';
 import sql from '@/lib/postgres';
 import { supabase } from '@/lib/supabase';
 import { deleteImageFromStorage } from '@/utils/storageCleaner';
@@ -50,6 +51,9 @@ export async function GET() {
 
 // --- POST: Criar Banner ---
 export async function POST(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
 
@@ -103,6 +107,9 @@ export async function POST(req: Request) {
 
 // --- PUT: Atualizar Banner ---
 export async function PUT(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   const body = await req.json();
   const { id } = body; 
 
@@ -194,6 +201,9 @@ export async function PUT(req: Request) {
 
 // DELETE mantido igual...
 export async function DELETE(req: Request) {
+  const denied = await denyIfNotAdmin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
 

@@ -6,6 +6,7 @@ import {
     Clock, Banknote, CheckCircle, XCircle 
 } from 'lucide-react';
 import { JobVacancy } from '@/types/admin';
+import { adminFetch } from '@/lib/adminFetch';
 import JobForm from './JobForm';
 
 export default function JobManager() {
@@ -53,7 +54,7 @@ export default function JobManager() {
         const payload = { ...formData };
         if(editingId) payload.id = editingId;
         
-        const res = await fetch('/api/vagas', { 
+        const res = await adminFetch('/api/vagas', { 
             method: editingId ? 'PUT' : 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
@@ -78,7 +79,8 @@ export default function JobManager() {
       if(!confirm('Tem certeza que deseja excluir esta vaga permanentemente?')) return;
       
       try {
-          await fetch(`/api/vagas?id=${id}`, { method: 'DELETE' });
+          const res = await adminFetch(`/api/vagas?id=${id}`, { method: 'DELETE' });
+          if (!res.ok) alert('Erro ao excluir vaga.');
           fetchJobs();
       } catch (error) {
           console.error("Erro ao excluir", error);

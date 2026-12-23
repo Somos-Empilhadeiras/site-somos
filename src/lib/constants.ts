@@ -16,14 +16,6 @@ export const COMPANY_CONTACTS = {
 export const GEO_URL = "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson";
 
 
-export const CITY_COORDINATES: Record<string, [number, number]> = {
-  'GO': [-49.255, -16.679],
-  'DF': [-47.887, -15.793],
-  'TO': [-48.327, -10.183],
-  'BA': [-45.796, -12.095],
-  'PE': [-34.877, -8.047],
-};
-
 export const MAP_CONFIG: Record<string, { scale: number; center: [number, number] }> = {
   'GO': { scale: 3500, center: [-49.5, -16.5] },
   'DF': { scale: 15000, center: [-47.8, -15.75] },

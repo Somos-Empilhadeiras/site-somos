@@ -1,12 +1,26 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Truck, Settings, Disc, ClipboardList, Plus, Edit, Trash2, Package } from 'lucide-react';
+import { Truck, Settings, Disc, ClipboardList, Tractor, Plus, Edit, Trash2, Package } from 'lucide-react';
 import { AdminItem } from '@/types/admin';
+import { HVR_BRAND, isHvrMachine } from '@/lib/machines';
+import { adminFetch } from '@/lib/adminFetch';
 import ItemForm from './ItemForm';
 
+type SubTab = 'machines' | 'hvr' | 'parts' | 'tires' | 'services';
+
+const NEW_ITEM_LABELS: Record<SubTab, string> = {
+  machines: 'Empilhadeira',
+  hvr: 'Máquina HVR',
+  parts: 'Peça',
+  tires: 'Pneu',
+  services: 'Serviço',
+};
+
 export default function ItemManager() {
-  const [subTab, setSubTab] = useState<'machines' | 'parts' | 'tires' | 'services'>('machines');
+  const [subTab, setSubTab] = useState<SubTab>('machines');
+  // Empilhadeiras e HVR usam a mesma tabela; a marca separa as duas
+  const isMachineTab = subTab === 'machines' || subTab === 'hvr';
   const [items, setItems] = useState<AdminItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -29,8 +43,8 @@ export default function ItemManager() {
       setLoading(true);
       try {
           let url = '';
-          if (subTab === 'machines') {
-              url = '/api/empilhadeiras';
+          if (isMachineTab) {
+              url = '/api/empilhadeiras?limit=1000';
           } else {
               const typeMap: any = { 'parts': 'PART', 'tires': 'TIRE', 'services': 'SERVICE' };
               url = `/api/products?type=${typeMap[subTab]}&limit=1000`;
@@ -40,10 +54,11 @@ export default function ItemManager() {
           const data = await res.json();
 
           if(Array.isArray(data)) {
-              setItems(data.map((i: any) => ({
+              const rows = isMachineTab ? data.filter(i => isHvrMachine(i) === (subTab === 'hvr')) : data;
+              setItems(rows.map((i: any) => ({
                   ...i, 
                   image_url: i.image_url || i.imageUrl,
-                  brand: subTab === 'machines' ? i.brand : (i.manufacturer || i.brand),
+                  brand: isMachineTab ? i.brand : (i.manufacturer || i.brand),
                   // Mapeamento de segurança (Snake_case do banco -> CamelCase do front)
                   lift_height: i.liftHeight || i.lift_height,
                   loadCenter: i.loadCenter || i.load_center,
@@ -82,9 +97,10 @@ export default function ItemManager() {
             technical_sheet_url: formData.technicalSheetUrl
         };
         
-        if (subTab === 'machines') {
+        if (isMachineTab) {
             url = '/api/empilhadeiras';
             payload.type = 'MACHINE';
+            if (subTab === 'hvr') payload.brand = HVR_BRAND;
             delete payload.manufacturer; delete payload.application; delete payload.serviceType;
         } else {
             url = '/api/products';
@@ -108,7 +124,7 @@ export default function ItemManager() {
 
         const method = editingId ? 'PUT' : 'POST';
         
-        const res = await fetch(url, {
+        const res = await adminFetch(url, {
             method,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -133,13 +149,14 @@ export default function ItemManager() {
 
   const handleDelete = async (id: string) => {
       if(!confirm('Tem certeza que deseja excluir este item?')) return;
-      const url = subTab === 'machines' ? `/api/empilhadeiras?id=${id}` : `/api/products?id=${id}`;
-      await fetch(url, { method: 'DELETE' });
+      const url = isMachineTab ? `/api/empilhadeiras?id=${id}` : `/api/products?id=${id}`;
+      const res = await adminFetch(url, { method: 'DELETE' });
+      if (!res.ok) alert('Erro ao excluir item.');
       fetchData();
   };
 
   const handleNewItem = () => {
-      setFormData(initialFormState);
+      setFormData({ ...initialFormState, brand: subTab === 'hvr' ? HVR_BRAND : '' });
       setEditingId(null);
       setIsFormOpen(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -149,8 +166,8 @@ export default function ItemManager() {
       setFormData({
           ...initialFormState,
           ...item,
-          brand: subTab === 'machines' ? item.brand : '',
-          manufacturer: subTab !== 'machines' ? (item.brand || item.manufacturer) : ''
+          brand: isMachineTab ? item.brand : '',
+          manufacturer: !isMachineTab ? (item.brand || item.manufacturer) : ''
       });
       setEditingId(item.id!);
       setIsFormOpen(true);
@@ -161,13 +178,14 @@ export default function ItemManager() {
     <div className="space-y-6">
         <div className="flex flex-col xl:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
              <div className="flex flex-wrap gap-2 bg-slate-100 p-1 rounded-lg w-full xl:w-auto">
-                <button onClick={() => { setSubTab('machines'); setIsFormOpen(false); }} className={`px-4 py-2 rounded-md text-sm font-bold flex items-center gap-2 transition-all ${subTab === 'machines' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Truck size={16}/> Máquinas</button>
+                <button onClick={() => { setSubTab('machines'); setIsFormOpen(false); }} className={`px-4 py-2 rounded-md text-sm font-bold flex items-center gap-2 transition-all ${subTab === 'machines' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Truck size={16}/> Empilhadeiras</button>
+                <button onClick={() => { setSubTab('hvr'); setIsFormOpen(false); }} className={`px-4 py-2 rounded-md text-sm font-bold flex items-center gap-2 transition-all ${subTab === 'hvr' ? 'bg-yellow-400 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Tractor size={16}/> HVR Mac</button>
                 <button onClick={() => { setSubTab('parts'); setIsFormOpen(false); }} className={`px-4 py-2 rounded-md text-sm font-bold flex items-center gap-2 transition-all ${subTab === 'parts' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Settings size={16}/> Peças</button>
                 <button onClick={() => { setSubTab('tires'); setIsFormOpen(false); }} className={`px-4 py-2 rounded-md text-sm font-bold flex items-center gap-2 transition-all ${subTab === 'tires' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Disc size={16}/> Pneus</button>
                 <button onClick={() => { setSubTab('services'); setIsFormOpen(false); }} className={`px-4 py-2 rounded-md text-sm font-bold flex items-center gap-2 transition-all ${subTab === 'services' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><ClipboardList size={16}/> Serviços</button>
              </div>
              <div className="w-full xl:w-auto">
-                <button onClick={handleNewItem} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 w-full transition-colors shadow-lg"><Plus size={18}/> Cadastrar {subTab === 'machines' ? 'Máquina' : subTab === 'parts' ? 'Peça' : subTab === 'tires' ? 'Pneu' : 'Serviço'}</button>
+                <button onClick={handleNewItem} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 w-full transition-colors shadow-lg"><Plus size={18}/> Cadastrar {NEW_ITEM_LABELS[subTab]}</button>
              </div>
         </div>
 
@@ -192,7 +210,7 @@ export default function ItemManager() {
                                 ) : (
                                     <Package className="text-slate-300 w-10 h-10"/>
                                 )}
-                                <span className="absolute top-2 left-2 bg-white/90 px-2 py-0.5 rounded text-[10px] font-bold uppercase text-slate-600 shadow-sm">{subTab === 'machines' ? 'MÁQUINA' : item.type}</span>
+                                <span className="absolute top-2 left-2 bg-white/90 px-2 py-0.5 rounded text-[10px] font-bold uppercase text-slate-600 shadow-sm">{subTab === 'hvr' ? 'HVR MAC' : isMachineTab ? 'EMPILHADEIRA' : item.type}</span>
                              </div>
                              <div className="p-3 flex flex-col flex-1">
                                 <h4 className="font-bold text-slate-800 text-sm mb-1 line-clamp-2 min-h-10" title={item.name}>{item.name}</h4>

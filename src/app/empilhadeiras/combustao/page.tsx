@@ -12,6 +12,7 @@ import {
 import DynamicBanner from '@/components/admin/banners/DynamicBanner';
 import ItemCard from '@/components/admin/items/ItemCard';
 import ModalItem from '@/components/admin/items/ModalItem';
+import { isCombustionForklift } from '@/lib/machines';
 import { Empilhadeira } from '@/types';
 import { useSearchParams } from 'next/navigation';
 
@@ -52,11 +53,7 @@ function CombustionContent() {
 
       const data: Empilhadeira[] = await response.json();
 
-      const combustionOnly = data.filter(i =>
-        i.engine?.toLowerCase().includes('combustão') ||
-        i.engine?.toLowerCase().includes('glp') ||
-        i.engine?.toLowerCase().includes('diesel')
-      );
+      const combustionOnly = data.filter(isCombustionForklift);
 
       setAllItems(combustionOnly);
     } catch (err) {

@@ -17,9 +17,11 @@ import {
   ArrowUp,
   Gauge,
   Battery,
-  Settings2
+  Settings2,
+  Tractor
 } from 'lucide-react';
-import { COMPANY_CONTACTS, REGIONAL_CONTACTS } from '@/lib/constants';
+import { REGIONAL_CONTACTS } from '@/lib/constants';
+import { getHvrCategory, getMachinePath, isHvrMachine } from '@/lib/machines';
 
 interface ItemCardProps {
   empilhadeira: Empilhadeira;
@@ -36,7 +38,8 @@ export default function ItemCard({
 
   // --- LÓGICA DE IDENTIFICAÇÃO ---
   // Verifica se é uma máquina baseada na existência de 'engine' ou 'model'
-  const isMachine = !!(empilhadeira.model || empilhadeira.engine);
+  const isHvr = isHvrMachine(empilhadeira);
+  const isMachine = isHvr || !!(empilhadeira.model || empilhadeira.engine);
 
   // Verifica se é elétrica
   const isElectric = empilhadeira.engine?.includes('Elétrica');
@@ -63,8 +66,11 @@ export default function ItemCard({
       ? 'Peça'
       : 'Serviço';
 
-  const TypeIcon =
-    itemType === 'Empilhadeira'
+  const typeLabel = isHvr ? getHvrCategory(empilhadeira)?.singular ?? 'Linha amarela' : itemType;
+
+  const TypeIcon = isHvr
+    ? Tractor
+    : itemType === 'Empilhadeira'
       ? Truck
       : itemType === 'Peça'
         ? Box
@@ -76,10 +82,9 @@ export default function ItemCard({
 
     if (itemType === 'Empilhadeira') {
       const baseUrl = window.location.origin;
-      const categoria = empilhadeira.engine?.includes("Elétrica") ? "eletricas" : "combustao";
 
       // Link com busca automática
-      const linkDireto = `${baseUrl}/empilhadeiras/${categoria}?q=${encodeURIComponent(empilhadeira.name)}`;
+      const linkDireto = `${baseUrl}${getMachinePath(empilhadeira)}`;
 
       // --- MENSAGEM MELHORADA AQUI ---
       const mensagem = `Olá! Vi no site da Somos e gostaria de uma *cotação* para este equipamento:
@@ -125,7 +130,7 @@ Poderia me passar valores e disponibilidade?`;
           {/* Badge Superior Esquerdo (Tipo de Item) */}
           <div className={"absolute top-3 left-3 flex items-center gap-1.5 bg-white/90 backdrop-blur px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-700 border shadow-sm uppercase tracking-wide"}>
             <TypeIcon size={12} />
-            {itemType}
+            {typeLabel}
           </div>
 
           {/* Badge Superior Direito (Apenas para Máquinas - Motorização) */}
@@ -166,13 +171,20 @@ Poderia me passar valores e disponibilidade?`;
                 {/* Elevação */}
                 <div className="flex flex-col border-l border-slate-200 pl-2">
                   <span className="text-[10px] text-slate-400 uppercase font-bold flex items-center gap-1">
-                    <ArrowUp size={10} /> Elevação
+                    <ArrowUp size={10} /> {isHvr ? 'Altura máx.' : 'Elevação'}
                   </span>
                   <span className="text-xs font-bold text-slate-700">{empilhadeira.lift_height || '-'}</span>
                 </div>
 
                 {/* Linha 2: Energia ou Ano */}
-                {isElectric ? (
+                {isHvr ? (
+                  <div className="flex flex-col pt-2 border-t border-slate-200 mt-1">
+                    <span className="text-[10px] text-slate-400 uppercase font-bold flex items-center gap-1">
+                      <Calendar size={10} /> Ano
+                    </span>
+                    <span className="text-xs font-bold text-slate-700">{empilhadeira.year || '-'}</span>
+                  </div>
+                ) : isElectric ? (
                   // Se for elétrica: Tensão
                   <div className="flex flex-col pt-2 border-t border-slate-200 mt-1">
                     <span className="text-[10px] text-slate-400 uppercase font-bold flex items-center gap-1">
@@ -202,7 +214,7 @@ Poderia me passar valores e disponibilidade?`;
                     <Settings size={10} /> Motor
                   </span>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-slate-700">{empilhadeira.engine}</span>
+                    <span className="text-xs font-bold text-slate-700">{empilhadeira.engine || '-'}</span>
                     {empilhadeira.batteryDetails && <span className="text-[10px] text-slate-500 truncate max-w-[100px]">{empilhadeira.batteryDetails}</span>}
                   </div>
                 </div>

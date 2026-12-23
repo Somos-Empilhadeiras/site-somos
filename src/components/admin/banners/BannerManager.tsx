@@ -1,4 +1,5 @@
 'use client';
+import { adminFetch } from '@/lib/adminFetch';
 import { useState, useEffect } from 'react';
 import { Megaphone, Plus, Trash2, CheckCircle, Edit } from 'lucide-react';
 import { BannerConfig } from '@/types/admin';
@@ -118,7 +119,8 @@ export default function BannerManager() {
     const handleDelete = async (id: string) => {
         if (!confirm('Tem certeza que deseja excluir?')) return;
         try {
-            await fetch(`/api/banners?id=${id}`, { method: 'DELETE' });
+            const res = await adminFetch(`/api/banners?id=${id}`, { method: 'DELETE' });
+            if (!res.ok) alert('Erro ao excluir banner.');
             fetchBanners();
         } catch (e) { console.error(e); }
     };
@@ -160,7 +162,7 @@ export default function BannerManager() {
 
             if (editingId) (dbPayload as any).id = editingId;
             
-            const res = await fetch('/api/banners', { 
+            const res = await adminFetch('/api/banners', { 
                 method: editingId ? 'PUT' : 'POST', 
                 headers: { 'Content-Type': 'application/json' }, 
                 body: JSON.stringify(dbPayload) 
